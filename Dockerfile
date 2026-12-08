@@ -45,6 +45,7 @@ COPY --from=build /usr/local/bin/myloader /usr/local/bin/
 # Install matching native client runtime dependencies 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     default-mysql-client \
+    postgresql-client \
     libglib2.0-0 \
     zlib1g \
     libpcre3 \

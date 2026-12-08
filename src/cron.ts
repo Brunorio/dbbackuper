@@ -3,7 +3,7 @@ import { DbTask } from './interfaces/database-credentials';
 import dotenv from 'dotenv';
 import TaskData from './task.data';
 import Logger from './log/logger';
-import MydumperProviderBackupGenerator from './backup-generator/providers/Mydumper';
+import BackupGeneratorFactory from './backup-generator/backup-generator.factory';
 import { performance } from 'perf_hooks';
 import StorageOptionData from './storage.option.data';
 import ConnectionResolver from './connection-resolver';
@@ -32,8 +32,7 @@ const execute = async () => {
       const connections = await ConnectionResolver.resolve(task);
       const results: FileGenerateInfo[] = [];
       await Promise.all(connections.map(async (connection) => {
-        const generator =  new MydumperProviderBackupGenerator(connection);
-        if (!generator) throw new Error(`"${process.env.GENERATOR_MODE}" generator is not implemented yet.`);
+        const generator = BackupGeneratorFactory.create(connection);
         const result = await generator.execute();
         results.push(result);
       }));

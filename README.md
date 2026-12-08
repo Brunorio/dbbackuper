@@ -6,10 +6,12 @@ A robust, automated database backup orchestrator written in TypeScript and Node.
 
 ## 🚀 Key Features
 
-* **High-Performance Backups**: Uses `mydumper` for fast, multi-threaded MySQL/MariaDB database backups.
+* **Multi-Engine High-Performance Backups**:
+  * **MySQL / MariaDB**: Uses `mydumper` for fast, multi-threaded backups (compressed to `.zip`).
+  * **PostgreSQL**: Uses `pg_dump` in custom compressed format (`-Fc -Z 6`, `.dump`), ready for fast parallel restores with `pg_restore`.
 * **Flexible Resolution**:
   * **Single Database**: Target a specific database for backup.
-  * **All Databases**: Leave the database option empty to automatically resolve and backup all user databases on the host (excluding system metadata schemas like `mysql`, `sys`, `information_schema`, and `performance_schema`).
+  * **All Databases**: Leave the database option empty to automatically resolve and backup all user databases on the host (excluding system metadata schemas like `mysql`, `sys`, `information_schema`, and `performance_schema` on MySQL/MariaDB, or template databases on PostgreSQL).
 * **Multi-Storage Architecture**:
   * **Local Storage**: Save backups to local directories with custom path mapping.
   * **Google Cloud Storage (GCS)**: Securely upload backups to Google Cloud Storage buckets.
@@ -22,7 +24,7 @@ A robust, automated database backup orchestrator written in TypeScript and Node.
 ## 🛠️ Requirements
 
 - **Node.js**: v20+
-- **Database Dump Engine**: `mydumper` must be installed on your local host (unless running via the provided Docker container, which builds and installs `mydumper` automatically).
+- **Database Dump Engines**: `mydumper` (for MySQL/MariaDB) and/or `pg_dump` (`postgresql-client`, for PostgreSQL) must be installed on your local host (unless running via the provided Docker container, which installs both automatically).
 - **Docker & Docker Compose**: (Optional) For containerized execution.
 
 ---
@@ -59,6 +61,7 @@ Create a `tasks.json` file in the root directory specifying the database hosts a
 [
   {
     "name": "Production Database Server",
+    "type": "mysql",
     "user": "db_user",
     "password": "db_password",
     "host": "localhost",
@@ -90,7 +93,8 @@ Create a `tasks.json` file in the root directory specifying the database hosts a
 ```
 
 > [!NOTE]
-> If you omit the `"database"` key or set it to `""` (empty string) in the task object, the tool will automatically connect to the host, list all databases on that server, and back up each one individually.
+> - Supported `"type"` values are `"mysql"`, `"mariadb"`, and `"postgresql"` (or `"postgres"`). If `"type"` is omitted, it defaults to `"mysql"` for backward compatibility.
+> - If you omit the `"database"` key or set it to `""` (empty string) in the task object, the tool will automatically connect to the host, list all databases on that server, and back up each one individually.
 
 ---
 
@@ -116,7 +120,7 @@ Create a `tasks.json` file in the root directory specifying the database hosts a
 
 ### Docker Execution
 
-The project comes with a multi-stage `Dockerfile` (based on Debian Slim) that compiles the TypeScript application, builds `mydumper` `v0.10.5` from source (specifically with SSL disabled via `-DWITH_SSL=OFF` to bypass connection issues with databases not supporting TLS/SSL), and prepares a minimal production image.
+The project comes with a multi-stage `Dockerfile` (based on Debian Slim) that compiles the TypeScript application, builds `mydumper` `v0.10.5` from source (specifically with SSL disabled via `-DWITH_SSL=OFF` to bypass connection issues with databases not supporting TLS/SSL), installs `postgresql-client` (`pg_dump`), and prepares a minimal production image.
 
 #### Service Network Mode
 To simplify connectivity and resolve TLS/SSL errors, the backup container is configured to run in **container network mode**, sharing the network namespace of the target database container.
