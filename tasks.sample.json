@@ -9,10 +9,7 @@
         "database": "aveline",
         "storageProviders": [
             {
-                "name": "local",
-                "metadata": {
-                    "rootpath": "/backups"
-                }
+                "name": "local"
             },
             {
                 "name": "gcloud",
@@ -39,10 +36,7 @@
         "database": "my_postgres_db",
         "storageProviders": [
             {
-                "name": "local",
-                "metadata": {
-                    "rootpath": "/backups"
-                }
+                "name": "local"
             }
         ]
     }
