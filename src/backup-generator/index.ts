@@ -8,6 +8,7 @@ export interface FileGenerateInfo {
   pathfile: string;
   filename: string;
   customPath?: string;
+  compressed?: boolean;
 }
 
 export interface FolderGenerateInfo {
@@ -33,8 +34,8 @@ export default abstract class BackupGenerator implements IBackupGenerator {
     this.createFolder();
     const result = await this.generate();
     
-    if (!result.filename.endsWith('.zip')) {
-      const compressedResult = await this.compress(`${this.path}/${this.credentials.database}`, result.filename);
+    if (!result.compressed && !result.filename.endsWith('.zip')) {
+      const compressedResult = await this.compress(result.pathfile, result.filename);
       
       return {
         ...compressedResult,
