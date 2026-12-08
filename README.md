@@ -42,7 +42,6 @@ BACKUP_PATH=/home/user/backups
 
 # Docker/Compose options
 DB_CONTAINER_NAME=db
-DOCKER_BACKUP_PATH=/home/user/backups
 DOCKER_LOG_PATH=/home/user/logs
 
 # Telegram Bot Integration (Optional)
@@ -69,10 +68,7 @@ Create a `tasks.json` file in the root directory specifying the database hosts a
     "database": "my_application",
     "storageProviders": [
       {
-        "name": "local",
-        "metadata": {
-          "rootpath": "/home/user/backups"
-        }
+        "name": "local"
       },
       {
         "name": "gcloud",
@@ -131,7 +127,7 @@ network_mode: "container:${DB_CONTAINER_NAME:-db}"
 This enables `dbbackuper` to connect directly to the database via `localhost` (port 3306), bypassing external networks.
 
 1. **Configure Environment Variables**:
-   Define `DB_CONTAINER_NAME` (the name of the database container to attach to, e.g. `db`), `DOCKER_BACKUP_PATH`, and `DOCKER_LOG_PATH` in `.env`.
+   Define `BACKUP_PATH`, `DB_CONTAINER_NAME` (the name of the database container to attach to, e.g. `db`), and `DOCKER_LOG_PATH` in `.env`.
 
 2. **Start the Container**:
    ```bash

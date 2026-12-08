@@ -14,7 +14,7 @@ export type StorageType = 'local' | 'gcloud';
 
 export interface StorageProvider {
   name: StorageType;
-  metadata: Object;
+  metadata?: Object;
 };
 
 export interface DbTask {

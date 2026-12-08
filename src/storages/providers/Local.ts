@@ -2,12 +2,8 @@ import Storage from '..';
 import * as fs from 'fs';
 import Logger from '../../log/logger';
 
-export interface LocalProviderStorageProps {
-  rootpath: string;
-}
-
 export default class LocalProviderStorage extends Storage {
-  constructor(private readonly props: LocalProviderStorageProps) {
+  constructor() {
     super();
   }
 
@@ -58,8 +54,12 @@ export default class LocalProviderStorage extends Storage {
   }
 
   private resolvePath(): string {
-    if (!this.customPath) return this.props.rootpath;
-    return `${this.props.rootpath}/${this.customPath}`;
+    const backupPath = process.env.BACKUP_PATH;
+    if (!backupPath) {
+      throw new Error('BACKUP_PATH environment variable is not set in .env');
+    }
+    if (!this.customPath) return backupPath;
+    return `${backupPath}/${this.customPath}`;
   }
 
   private async ensureFolderExists(): Promise<void> {
